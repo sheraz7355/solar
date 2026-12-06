@@ -923,12 +923,12 @@ export default function StoreSection() {
             }}
           />
           <img
-            src="/storage/media/1784395297_Inverter.jpg"
+            src="/images/defaults/hero-inverter.webp"
             alt=""
             className="absolute right-24 bottom-2 h-56 object-contain mix-blend-multiply drop-shadow-xl"
           />
           <img
-            src="/storage/media/1784395296_Battery.jpg"
+            src="/images/defaults/hero-battery.webp"
             alt=""
             className="absolute left-6 bottom-2 h-40 object-contain mix-blend-multiply drop-shadow-lg"
           />

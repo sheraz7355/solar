@@ -923,14 +923,19 @@ export default function StoreSection() {
             }}
           />
           <img
-            src="/images/defaults/hero-inverter.webp"
+            src="/images/defaults/hero-panel.webp"
             alt=""
-            className="absolute right-24 bottom-2 h-56 object-contain mix-blend-multiply drop-shadow-xl"
+            className="absolute left-[8.75rem] bottom-3 h-52 object-contain mix-blend-multiply drop-shadow-xl -rotate-3"
           />
           <img
             src="/images/defaults/hero-battery.webp"
             alt=""
-            className="absolute left-6 bottom-2 h-40 object-contain mix-blend-multiply drop-shadow-lg"
+            className="absolute left-5 bottom-2 h-40 object-contain mix-blend-multiply drop-shadow-lg"
+          />
+          <img
+            src="/images/defaults/hero-inverter.webp"
+            alt=""
+            className="absolute right-5 bottom-2 h-56 object-contain mix-blend-multiply drop-shadow-xl"
           />
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,6 +42,7 @@ class ClientPortalController extends Controller
 
         return response()->json([
             'client' => ['name' => $client->name, 'company' => $client->company],
+            'manager_whatsapp' => $this->managerWhatsappUrl(),
             'projects' => $client->crmProjects()
                 ->with('stages')
                 ->latest()
@@ -56,6 +58,23 @@ class ClientPortalController extends Controller
             ->findOrFail($id);
 
         return response()->json($this->present($project));
+    }
+
+    /**
+     * WhatsApp link for the portal's "Contact Manager" button, from the
+     * portal_manager_whatsapp setting (local 03XXXXXXXXX or international).
+     */
+    private function managerWhatsappUrl(): string
+    {
+        $number = preg_replace('/\D+/', '', (string) (Setting::get('portal_manager_whatsapp')
+            ?: Setting::get('whatsapp_default_number')
+            ?: '03066575943'));
+
+        if (str_starts_with($number, '0')) {
+            $number = '92'.substr($number, 1);
+        }
+
+        return 'https://wa.me/'.$number;
     }
 
     private function present($project): array

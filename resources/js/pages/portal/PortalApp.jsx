@@ -230,10 +230,14 @@ function ProjectDetail() {
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [client, setClient] = useState(null);
+  const [managerWhatsapp, setManagerWhatsapp] = useState(MANAGER_WHATSAPP);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios.get("/api/portal/projects").then(({ data }) => setClient(data.client)).catch(() => {});
+    axios.get("/api/portal/projects").then(({ data }) => {
+      setClient(data.client);
+      if (data.manager_whatsapp) setManagerWhatsapp(data.manager_whatsapp);
+    }).catch(() => {});
     axios.get(`/api/portal/projects/${id}`)
       .then(({ data }) => setProject(data))
       .catch(() => setError("This project could not be found."));
@@ -359,7 +363,7 @@ function ProjectDetail() {
             Questions? Contact your project manager.
           </p>
           <a
-            href={MANAGER_WHATSAPP}
+            href={managerWhatsapp}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2 bg-white border border-emerald-500 text-emerald-700 hover:bg-emerald-50 px-5 py-2.5 rounded-xl text-sm font-bold transition-colors"

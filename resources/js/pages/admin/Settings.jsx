@@ -249,6 +249,26 @@ export default function Settings() {
 
               <div className="grid sm:grid-cols-[240px_1fr] gap-2 sm:gap-6 sm:items-start">
                 <div>
+                  <p className="text-sm font-bold text-gray-800">Client Portal Manager WhatsApp</p>
+                  <p className="text-[11px] text-gray-400 leading-snug mt-0.5">
+                    Number behind the "Contact Manager" button in the client portal.
+                  </p>
+                </div>
+                <div>
+                  <input
+                    value={settings.portal_manager_whatsapp ?? ""}
+                    onChange={(e) => set("portal_manager_whatsapp", e.target.value)}
+                    placeholder="e.g. 03066575943"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    Format: 03XXXXXXXXX — leave empty to use the default number above.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-[240px_1fr] gap-2 sm:gap-6 sm:items-start">
+                <div>
                   <p className="flex items-center gap-1.5 text-sm font-bold text-gray-800">
                     <Megaphone className="w-3.5 h-3.5 text-gray-400" /> Store Announcements
                   </p>

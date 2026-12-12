@@ -9,6 +9,7 @@ import CTA from "../components/home/CTA";
 import Blog from "../components/home/Blog";
 import Testimonials from "../components/projects/Testimonials";
 import PriceAlertBanner from "../components/store/PriceAlertBanner";
+import SolarCalculator from "../components/solar/SolarCalculator";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
       <Features />
       <Projects />
       <CaseStudies />
+      <SolarCalculator brand="Solarkon" whatsappNumber="923062935768" />
       <Testimonials />
       <CTA />
       <Blog />

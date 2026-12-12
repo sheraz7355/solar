@@ -3,6 +3,7 @@ import PageHero from "../components/shared/PageHero";
 import { CheckCircle, Zap, ShieldCheck, PieChart, Landmark } from "lucide-react";
 import { financingOptions, solutionCategories } from "../data/solutionsData";
 import Blog from "../components/home/Blog";
+import SolarCalculator from "../components/solar/SolarCalculator";
 
 const icons = [Zap, ShieldCheck, PieChart];
 
@@ -120,6 +121,11 @@ export default function Solutions() {
             </div>
           </div>
         </section>
+      <SolarCalculator
+        brand="Solarkon"
+        whatsappNumber="923062935768"
+        title="Find the Right System for Your Bill"
+      />
       <Blog />
     </>
   );

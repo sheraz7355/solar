@@ -16,7 +16,8 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpeg,png,webp,jpg,mp4,mov,avi,wmv,pdf|max:20480',
+            // 30 MB: room for a short home-page video, and under the server's 32 MB upload limit.
+            'file' => 'required|file|mimes:jpeg,png,webp,jpg,mp4,webm,mov,avi,wmv,pdf|max:30720',
         ]);
 
         if (!$request->hasFile('file')) {

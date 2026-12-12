@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import {
   Loader2, Save, MessageCircle, FileText, Image as ImageIcon, Megaphone,
-  Upload, Trash2, Battery, Zap, Sun, HelpCircle, Check, Package,
+  Upload, Trash2, Battery, Zap, Sun, HelpCircle, Check, Package, Film, Landmark,
 } from "lucide-react";
 import MediaPickerModal from "../../components/admin/MediaPickerModal";
+import SiteMediaSettings, { mediaPath } from "../../components/admin/SiteMediaSettings";
 
 const IMAGE_FIELDS = [
   {
@@ -34,7 +35,9 @@ const IMAGE_FIELDS = [
 ];
 
 const SECTIONS = [
-  { id: "images", icon: ImageIcon, label: "Images", sub: "Default images for products" },
+  { id: "home-media", icon: Film, label: "Home Page Media", sub: "Hero image and video" },
+  { id: "logos", icon: Landmark, label: "Logos", sub: "Bank and partner logos" },
+  { id: "images", icon: ImageIcon, label: "Product Images", sub: "Default images for products" },
   { id: "contact", icon: MessageCircle, label: "Contact & Communication", sub: "WhatsApp number & announcements" },
   { id: "product-info", icon: FileText, label: "Product Information", sub: "Default product description" },
 ];
@@ -60,7 +63,7 @@ export default function Settings() {
   const [settings, setSettings] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [active, setActive] = useState("images");
+  const [active, setActive] = useState("home-media");
   const [pickerFor, setPickerFor] = useState(null);
   const sectionRefs = useRef({});
 
@@ -101,10 +104,10 @@ export default function Settings() {
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
           <p className="text-xs font-bold text-gray-400 mb-1">Settings</p>
-          <h1 className="text-2xl font-black text-[#041a12]">Store Settings</h1>
+          <h1 className="text-2xl font-black text-[#041a12]">Site Settings</h1>
           <p className="text-sm text-gray-500 mt-0.5 max-w-2xl">
-            Manage your store defaults and preferences. These settings apply across the
-            store unless overridden at the product level.
+            Manage the home page image and video, the logos on the site, and your
+            store defaults.
           </p>
         </div>
         <button
@@ -165,6 +168,12 @@ export default function Settings() {
 
         {/* ---- Sections ---- */}
         <div className="space-y-6 min-w-0">
+          <SiteMediaSettings
+            settings={settings}
+            set={set}
+            registerRef={(id) => (el) => (sectionRefs.current[id] = el)}
+          />
+
           <SectionCard
             id="images"
             innerRef={(el) => (sectionRefs.current.images = el)}
@@ -317,7 +326,7 @@ export default function Settings() {
         isOpen={Boolean(pickerFor)}
         onClose={() => setPickerFor(null)}
         onSelect={(file) => {
-          if (pickerFor) set(pickerFor, file.url);
+          if (pickerFor) set(pickerFor, mediaPath(file.url));
           setPickerFor(null);
         }}
       />

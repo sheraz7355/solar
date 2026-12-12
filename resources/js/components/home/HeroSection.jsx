@@ -1,7 +1,10 @@
 import Navbar from '../Navbar';
 import HeroCards from './HeroCards';
+import useSiteMedia from '../../lib/useSiteMedia';
 
 export default function HeroSection() {
+    const { heroImage } = useSiteMedia();
+
     return (
         <section
             className="w-full relative overflow-x-hidden bg-white md:px-2 md:py-1 lg:px-3 lg:py-2"
@@ -16,7 +19,7 @@ export default function HeroSection() {
                         className="absolute inset-0 z-0 overflow-hidden bg-[#0a2316] hero-mask"
                     >
                         <img
-                            src="/final.webp"
+                            src={heroImage}
                             alt=""
                             aria-hidden="true"
                             className="size-full object-cover"

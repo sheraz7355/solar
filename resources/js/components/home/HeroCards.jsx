@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { User, ArrowUpRight, X, Volume2, VolumeX, Maximize2 } from "lucide-react";
 import { Link } from "@inertiajs/react";
+import useSiteMedia from "../../lib/useSiteMedia";
 import AnimatedCounter from "../ui/AnimatedCounter";
 
 export default function HeroCards({ overlay = false }) {
+  // The admin can replace the video (and its cover image) from Settings.
+  const { heroVideo: videoSrc, heroVideoPoster: videoPoster } = useSiteMedia();
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -130,8 +133,8 @@ export default function HeroCards({ overlay = false }) {
                 {/* Video element — always mounted, hidden/shown via opacity */}
                 <video
                   ref={videoRef}
-                  src="/heroVideo_optimized.mp4"
-                  poster="/heroVideo_poster.jpg"
+                  src={videoSrc}
+                  poster={videoPoster}
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                   autoPlay
                   muted
@@ -186,8 +189,8 @@ export default function HeroCards({ overlay = false }) {
           >
             <video
               ref={videoRef}
-              src="/heroVideo_optimized.mp4"
-              poster="/heroVideo_poster.jpg"
+              src={videoSrc}
+              poster={videoPoster}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
               autoPlay
               muted
@@ -271,8 +274,8 @@ export default function HeroCards({ overlay = false }) {
           </button>
           <video
             ref={fullscreenVideoRef}
-            src="/heroVideo_optimized.mp4"
-            poster="/heroVideo_poster.jpg"
+            src={videoSrc}
+            poster={videoPoster}
             className="w-full h-full max-w-[100vw] max-h-[100vh] object-contain"
             controls
             autoPlay

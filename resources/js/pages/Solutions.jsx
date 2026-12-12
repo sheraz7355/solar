@@ -3,21 +3,15 @@ import PageHero from "../components/shared/PageHero";
 import { CheckCircle, Zap, ShieldCheck, PieChart, Landmark } from "lucide-react";
 import { financingOptions, solutionCategories } from "../data/solutionsData";
 import Blog from "../components/home/Blog";
+import PartnerLogos from "../components/home/PartnerLogos";
+import useSiteMedia from "../lib/useSiteMedia";
 import SolarCalculator from "../components/solar/SolarCalculator";
 
 const icons = [Zap, ShieldCheck, PieChart];
 
-const financePartners = [
-  { name: "Askari Bank", logo: "/bank-logos/askari-bank.png" },
-  { name: "Meezan Bank", logo: "/bank-logos/meezan-bank.png" },
-  { name: "Faysal Bank", logo: "/bank-logos/faysal-bank-seeklogo.png" },
-  { name: "Allied Bank", logo: "/bank-logos/allied-bank.png" },
-  { name: "Bank of Punjab", logo: "/bank-logos/Bank-of-punjab-Logo.png" },
-  { name: "Habib Metro Bank", logo: "/bank-logos/HABIBMETRO_Bank_idQddlJcJI_0.png" },
-  { name: "Bank Alfalah", logo: "/bank-logos/bank-alfalah-seeklogo.png" },
-];
-
 export default function Solutions() {
+  const { bankLogos } = useSiteMedia();
+
   return (
     <>
       <SEO />
@@ -103,15 +97,15 @@ export default function Solutions() {
                 Bank Financing In Partnership With
               </p>
               <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-                {financePartners.map((p) => (
+                {bankLogos.map((p, i) => (
                   <div
-                    key={p.name}
+                    key={`${p.logo}-${i}`}
                     className="flex h-20 w-[calc(50%-0.375rem)] items-center justify-center rounded-2xl bg-white px-4 shadow-md transition-transform duration-300 hover:-translate-y-1 sm:w-40"
                     title={p.name}
                   >
                     <img
                       src={p.logo}
-                      alt={`${p.name} logo`}
+                      alt={p.name ? `${p.name} logo` : "Bank logo"}
                       loading="lazy"
                       className="max-h-11 w-auto max-w-[85%] object-contain"
                     />
@@ -121,6 +115,7 @@ export default function Solutions() {
             </div>
           </div>
         </section>
+      <PartnerLogos />
       <SolarCalculator
         brand="Solarkon"
         whatsappNumber="923062935768"

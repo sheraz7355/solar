@@ -39,7 +39,7 @@ export default function MediaManager({ onSelect, isModalMode = false }) {
     if (files.length === 0) return;
 
     setUploading(true);
-    const MAX_SIZE_MB = 20;
+    const MAX_SIZE_MB = 30;
 
     for (let i = 0; i < files.length; i++) {
       let file = files[i];
@@ -60,7 +60,7 @@ export default function MediaManager({ onSelect, isModalMode = false }) {
       }
 
       if (fileSizeMB > MAX_SIZE_MB) {
-        alert(`"${file.name}" is ${fileSizeMB.toFixed(1)}MB. Max is 20MB.`);
+        alert(`"${file.name}" is ${fileSizeMB.toFixed(1)}MB. Max is ${MAX_SIZE_MB}MB.`);
         continue;
       }
 

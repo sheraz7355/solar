@@ -595,10 +595,10 @@ export default function ProductEditor() {
                 <div>
                   <label className="block text-xs font-bold text-gray-600 mb-1">WhatsApp Number</label>
                   <input name="whatsapp_number" value={form.whatsapp_number} onChange={handleChange}
-                    placeholder="Default from Settings if empty" className={inputCls} />
+                    placeholder="Default from Store Settings if empty" className={inputCls} />
                   <Hint>
                     Only set this when a specific product is handled on a different number.
-                    Empty = the default number from Settings. Format: 03XXXXXXXXX.
+                    Empty = the default number from Store Settings. Format: 03XXXXXXXXX.
                   </Hint>
                 </div>
                 <div>
@@ -610,8 +610,8 @@ export default function ProductEditor() {
                 <div>
                   <label className="block text-xs font-bold text-gray-600 mb-1">Description</label>
                   <textarea name="description" value={form.description} onChange={handleChange} rows={4}
-                    placeholder="Default from Settings if empty" className={`${inputCls} resize-none`} />
-                  <Hint>Empty = the default description from Settings is shown on the store.</Hint>
+                    placeholder="Default from Store Settings if empty" className={`${inputCls} resize-none`} />
+                  <Hint>Empty = the default description from Store Settings is shown on the store.</Hint>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-600 mb-1">Specifications (one per line)</label>
@@ -652,7 +652,7 @@ export default function ProductEditor() {
                       </span>
                     </button>
                   )}
-                  <Hint>No image? The store shows the category image from Settings (or a branded placeholder).</Hint>
+                  <Hint>No image? The store shows the category image from Store Settings (or a branded placeholder).</Hint>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-600 mb-2">Gallery Images</label>

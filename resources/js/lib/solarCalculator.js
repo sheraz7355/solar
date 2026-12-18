@@ -1,58 +1,49 @@
 /**
- * Solar savings estimator — the maths behind <SolarCalculator />.
+ * Solar savings estimator: the maths behind <SolarCalculator />.
  *
- * Every figure is a planning estimate, not a quote. The assumptions live in
- * this one block so they can be re-tuned when tariffs or equipment prices move.
+ * Every figure is a planning estimate, not a quote. The assumptions (tariffs,
+ * costs, sun hours…) come from the "calculator" section of
+ * resources/content/site.json and are editable in Admin > Website Content.
  */
-export const ASSUMPTIONS = {
-  peakSunHours: 4.8, // average daily peak sun hours in Pakistan
-  performanceRatio: 0.75, // inverter, wiring, soiling and temperature losses
-  billOffset: 0.9, // share of the bill removed with net metering
-  lifetimeYears: 25, // panel performance-warranty horizon
-};
+import defaults from "../../content/site.json";
 
 export const BILL_MIN = 5000;
 export const BILL_MAX = 200000; // slider ceiling; the input accepts more
 export const BILL_LIMIT = 50000000;
 
+/** Table rows → [x, y] points in order; null when no row is usable. */
+function curve(rows, xKey, yKey) {
+  const points = rows
+    .map((row) => [Number(row[xKey]), Number(row[yKey])])
+    .filter(([x, y]) => x >= 0 && y > 0)
+    .sort((a, b) => a[0] - b[0]);
+  return points.length ? points : null;
+}
+
+const positive = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);
+
 /**
- * Effective all-in tariff (Rs per kWh, taxes and surcharges included) by
- * monthly consumption, approximating Pakistan's 2025 residential slabs.
- * [monthly units, Rs/kWh] — interpolated linearly between points.
+ * Calculator copy → numbers the estimator can trust. A blank or zero figure
+ * falls back to the built-in one, so a slip in the admin can't break the page.
  */
-const TARIFF_CURVE = [
-  [0, 24],
-  [100, 28],
-  [200, 33],
-  [300, 36],
-  [400, 38],
-  [500, 39.5],
-  [600, 40],
-  [700, 41],
-  [1000, 44],
-  [2000, 48],
-  [5000, 50],
-];
+export function assumptionsFrom(copy) {
+  const base = defaults.calculator;
+  const sizes = copy.sizes
+    .filter((s) => s.maxKw > 0 && s.label)
+    .sort((a, b) => a.maxKw - b.maxKw);
 
-/** Installed cost (Rs per kW) by system size — larger systems cost less per kW. */
-const COST_CURVE = [
-  [3, 180000],
-  [6, 167000],
-  [10, 155000],
-  [25, 140000],
-  [100, 120000],
-  [500, 105000],
-];
+  return {
+    peakSunHours: positive(copy.peakSunHours, base.peakSunHours),
+    performance: Math.min(positive(copy.performancePercent, base.performancePercent), 100) / 100,
+    offsetPercent: Math.min(positive(copy.offsetPercent, base.offsetPercent), 100),
+    lifetimeYears: positive(copy.lifetimeYears, base.lifetimeYears),
+    tariffs: curve(copy.tariffs, "units", "rate") ?? curve(base.tariffs, "units", "rate"),
+    costs: curve(copy.costs, "kw", "cost") ?? curve(base.costs, "kw", "cost"),
+    sizes: sizes.length ? sizes : base.sizes,
+  };
+}
 
-const SIZE_LABELS = [
-  [3, "Small Home"],
-  [7, "Mid-Size Home"],
-  [12, "Large Home"],
-  [30, "Villa / Small Business"],
-  [150, "Commercial"],
-  [Infinity, "Industrial"],
-];
-
+/** Linear between points, flat beyond the ends. */
 function interpolate(curve, x) {
   if (x <= curve[0][0]) return curve[0][1];
   for (let i = 1; i < curve.length; i++) {
@@ -65,17 +56,17 @@ function interpolate(curve, x) {
   return curve[curve.length - 1][1];
 }
 
-const billForUnits = (units) => units * interpolate(TARIFF_CURVE, units);
+const billForUnits = (units, tariffs) => units * interpolate(tariffs, units);
 
 /** Monthly units (kWh) that produce the given bill — bisection on the tariff curve. */
-export function unitsFromBill(bill) {
+export function unitsFromBill(bill, tariffs) {
   if (!(bill > 0)) return 0;
   let lo = 0;
   let hi = 1;
-  while (billForUnits(hi) < bill) hi *= 2;
+  while (billForUnits(hi, tariffs) < bill) hi *= 2;
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;
-    if (billForUnits(mid) < bill) lo = mid;
+    if (billForUnits(mid, tariffs) < bill) lo = mid;
     else hi = mid;
   }
   return (lo + hi) / 2;
@@ -88,21 +79,21 @@ function roundSystemSize(kw) {
   return Math.ceil(kw / 10) * 10;
 }
 
-export function estimate(monthlyBill) {
+export function estimate(monthlyBill, assumptions) {
   const bill = Math.min(Math.max(Number(monthlyBill) || 0, 0), BILL_LIMIT);
   if (bill < 1000) return null;
 
-  const { peakSunHours, performanceRatio, billOffset, lifetimeYears } = ASSUMPTIONS;
-  const units = unitsFromBill(bill);
-  const monthlyYieldPerKw = peakSunHours * 30 * performanceRatio;
+  const { peakSunHours, performance, offsetPercent, lifetimeYears, tariffs, costs, sizes } = assumptions;
+  const units = unitsFromBill(bill, tariffs);
+  const monthlyYieldPerKw = peakSunHours * 30 * performance;
   const systemKw = roundSystemSize(units / monthlyYieldPerKw);
-  const systemCost = systemKw * interpolate(COST_CURVE, systemKw);
-  const monthlySavings = bill * billOffset;
+  const systemCost = systemKw * interpolate(costs, systemKw);
+  const monthlySavings = bill * (offsetPercent / 100);
 
   return {
     units: Math.round(units),
     systemKw,
-    label: SIZE_LABELS.find(([max]) => systemKw <= max)[1],
+    label: (sizes.find((s) => systemKw <= s.maxKw) ?? sizes[sizes.length - 1]).label,
     monthlySavings,
     systemCost,
     paybackYears: systemCost / (monthlySavings * 12),

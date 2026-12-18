@@ -53,45 +53,6 @@ body {
   animation-play-state: paused;
 }
 
-/* Premium Global Scroll Reveal System */
-.reveal-init {
-  opacity: 0;
-  will-change: transform, opacity;
-  transition-property: transform, opacity, filter;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal-fade {
-  transform: scale(0.98);
-  filter: blur(4px);
-}
-
-.reveal-up {
-  transform: translateY(40px);
-}
-
-.reveal-down {
-  transform: translateY(-40px);
-}
-
-.reveal-left {
-  transform: translateX(40px);
-}
-
-.reveal-right {
-  transform: translateX(-40px);
-}
-
-.reveal-scale {
-  transform: scale(0.95);
-}
-
-.reveal-active {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
-  filter: blur(0);
-}
-
 @keyframes slide-from-left {
   from {
     transform: translateX(-100%);
@@ -206,3 +167,15 @@ body {
   border: 3px solid #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
+/* Admin > Website Pages: points out the field a search result opened */
+.content-found {
+  outline: 3px solid var(--color-emerald-400);
+  outline-offset: 8px;
+}
+
+/* Looping animations rest while off screen (see lib/usePauseOffscreen.js) */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+

@@ -1,23 +1,13 @@
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
+import useParallax from "../../lib/useParallax";
 import { whyChooseSolarkon } from "../../data/companyData";
+
+const drift = ({ top, viewport }) => Math.min(Math.max((top - viewport) * 0.08, -60), 60);
 
 export default function Features() {
   const imgRef = useRef(null);
 
-  useEffect(() => {
-    const onScroll = () => {
-      if (!imgRef.current) return;
-      const rect = imgRef.current.getBoundingClientRect();
-      const speed = 0.08;
-      const offset = (rect.top - window.innerHeight) * speed;
-      imgRef.current.style.transform = `translate3d(0, ${Math.min(
-        Math.max(offset, -60),
-        60
-      )}px, 0)`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useParallax(imgRef, drift);
 
   return (
     <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 bg-white">
@@ -32,7 +22,7 @@ export default function Features() {
           }}
         >
           <div ref={imgRef} className="absolute inset-0 will-change-transform">
-            <img
+            <img loading="lazy" decoding="async"
               src="/images/solar-farm-aerial.webp"
               alt="Solar farm"
               className="h-full w-full object-cover rounded-[2rem]"

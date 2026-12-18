@@ -86,7 +86,7 @@ function TrendModal({ product, onClose, onOpenDetails }) {
 
   return (
     <div
-      className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[210] bg-black/70 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
@@ -316,7 +316,7 @@ function ProductModal({ product, defaults, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[200] bg-black/70 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
@@ -1119,7 +1119,7 @@ export default function StoreSection() {
           fabVisible ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+        <div className="bg-white border-b border-gray-100 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -1159,7 +1159,7 @@ export default function StoreSection() {
 
       {/* ---- Mobile: slide-in filter drawer ---- */}
       <div
-        className={`lg:hidden fixed inset-0 z-[180] bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`lg:hidden fixed inset-0 z-[180] bg-black/50 transition-opacity duration-300 ${
           mobileFilters ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setMobileFilters(false)}

@@ -16,6 +16,7 @@ const CrmProjectEditor = lazy(() => import("./CrmProjectEditor"));
 const Leads = lazy(() => import("./Leads"));
 const PushAlerts = lazy(() => import("./PushAlerts"));
 const Catalog = lazy(() => import("./Catalog"));
+const Content = lazy(() => import("./Content"));
 const Settings = lazy(() => import("./Settings"));
 
 const AdminLoader = () => (
@@ -56,6 +57,7 @@ export default function AdminApp() {
             <Route path="crm/projects/new" element={<CrmProjectEditor />} />
             <Route path="crm/projects/:id/edit" element={<CrmProjectEditor />} />
             <Route path="catalog" element={<Catalog />} />
+            <Route path="content" element={<Content />} />
             <Route path="settings" element={<Settings />} />
             <Route path="certificates" element={<Certificates />} />
             <Route path="certificates/new" element={<CertificateEditor />} />

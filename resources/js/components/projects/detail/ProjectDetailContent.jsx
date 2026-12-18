@@ -34,7 +34,7 @@ export default function ProjectDetailContent({ project }) {
               {project.delivered.map((item) => (
                 <div
                   key={item.title}
-                  className="backdrop-blur-xl bg-[#041a12]/5 border border-[#041a12]/10 rounded-2xl p-6 shadow-sm"
+                  className="bg-[#041a12]/5 border border-[#041a12]/10 rounded-2xl p-6 shadow-sm"
                 >
                   <h3 className="font-bold text-dark-bg mb-2">{item.title}</h3>
                   <p className="text-sm text-gray-600">{item.desc}</p>
@@ -58,7 +58,7 @@ export default function ProjectDetailContent({ project }) {
                     className="rounded-2xl overflow-hidden border border-gray-200 cursor-pointer"
                     onClick={() => setLightbox(img)}
                   >
-                    <img
+                    <img decoding="async"
                       src={img}
                       alt={`${project.title} - Image ${idx + 1}`}
                       loading="lazy"
@@ -78,12 +78,12 @@ export default function ProjectDetailContent({ project }) {
             >
               <button
                 onClick={() => setLightbox(null)}
-                className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all"
+                className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
-              <img
+              <img loading="lazy" decoding="async"
                 src={lightbox}
                 alt="Gallery image"
                 className="max-w-[90vw] max-h-[90vh] object-contain rounded-2xl"
@@ -95,12 +95,12 @@ export default function ProjectDetailContent({ project }) {
           <div>
             <h2 className="text-2xl font-bold text-dark-bg mb-6">Client Testimonial</h2>
             <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <img
+              <img loading="lazy" decoding="async"
                 src={project.testimonial.img}
                 alt={project.testimonial.name}
                 className="w-20 h-20 rounded-2xl object-cover shrink-0"
               />
-              <div className="backdrop-blur-xl bg-[#041a12]/5 border border-[#041a12]/10 rounded-2xl p-6 flex-1 relative shadow-sm">
+              <div className="bg-[#041a12]/5 border border-[#041a12]/10 rounded-2xl p-6 flex-1 relative shadow-sm">
                 <p className="text-dark-bg font-medium italic mb-4">
                   "{project.testimonial.quote}"
                 </p>
@@ -121,7 +121,7 @@ export default function ProjectDetailContent({ project }) {
         </div>
 
         <aside className="space-y-6">
-          <div className="backdrop-blur-xl bg-[#041a12]/5 border border-[#041a12]/10 rounded-3xl p-8 shadow-sm">
+          <div className="bg-[#041a12]/5 border border-[#041a12]/10 rounded-3xl p-8 shadow-sm">
             <h3 className="text-xl font-bold text-dark-bg mb-4">Key Results & Benefits</h3>
             <ul className="space-y-4 mb-6">
               {project.results.map((result) => (
@@ -131,7 +131,7 @@ export default function ProjectDetailContent({ project }) {
                 </li>
               ))}
             </ul>
-            <img
+            <img loading="lazy" decoding="async"
               src={project.img}
               alt={project.title}
               className="w-full h-40 object-cover rounded-2xl"

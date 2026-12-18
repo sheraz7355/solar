@@ -62,7 +62,7 @@ export default function ProjectCard({
         }`}
       >
         <Link href={`/projects/${slug}`} className="block h-full w-full">
-          <img
+          <img loading="lazy" decoding="async"
             src={img}
             alt={title}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"

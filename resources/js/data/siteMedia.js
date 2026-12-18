@@ -1,4 +1,4 @@
-// Built-in media, used until the admin replaces it from Settings.
+// Built-in media, used until the admin replaces it in Website Pages.
 
 export const DEFAULT_HERO_IMAGE = "/final.webp";
 export const DEFAULT_HERO_VIDEO = "/heroVideo_optimized.mp4";

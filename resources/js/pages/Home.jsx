@@ -21,7 +21,7 @@ export default function Home() {
       <Features />
       <Projects />
       <CaseStudies />
-      <SolarCalculator brand="Solarkon" whatsappNumber="923062935768" />
+      <SolarCalculator onHome brand="Solarkon" />
       <Testimonials />
       <CTA />
       <Blog />

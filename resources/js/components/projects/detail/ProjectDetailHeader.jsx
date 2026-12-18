@@ -11,12 +11,12 @@ export default function ProjectDetailHeader({ project }) {
       </h1>
 
         <div className="relative border border-white/20 rounded-[2rem] overflow-hidden shadow-xl">
-          <img
+          <img decoding="async"
             src={project.img}
             alt={project.title}
             className="w-full h-[400px] md:h-[480px] object-cover"
           />
-          <div className="absolute bottom-0 left-0 backdrop-blur-xl bg-white/5 text-white px-6 py-4 rounded-tr-3xl flex flex-wrap gap-5 text-sm font-medium border-t border-r border-white/10">
+          <div className="absolute bottom-0 left-0 bg-dark-bg/85 text-white px-6 py-4 rounded-tr-3xl flex flex-wrap gap-5 text-sm font-medium border-t border-r border-white/10">
             {project.tags.map((tag) => (
               <div key={tag.text} className="flex items-center gap-2">
                 <span className="text-[#D4F64D]">

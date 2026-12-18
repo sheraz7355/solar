@@ -56,7 +56,7 @@ export default function ContactInfo() {
       </div>
 
       <div className="bg-[#041a12] rounded-3xl p-8 text-white mt-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute -right-10 -top-10 w-32 h-32 bg-primary/20 rounded-full blur-2xl"></div>
+        <div className="absolute -right-10 -top-10 w-32 h-32 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-primary)_28%,transparent),transparent)] rounded-full"></div>
         <h3 className="text-2xl font-bold mb-3 relative z-10">Customer Care</h3>
         <p className="relative z-10 mb-6 max-w-sm text-sm leading-relaxed text-gray-300">
           At Solarkon, client satisfaction goes beyond installation. We offer maintenance,

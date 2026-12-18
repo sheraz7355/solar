@@ -141,7 +141,7 @@ export default function PriceAlertBanner() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-black/40 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-black/40 p-0 sm:p-4"
             onClick={dismiss}
           >
             <motion.div

@@ -1,0 +1,45 @@
+{
+  "calculator": {
+    "badge": "Solar Calculator",
+    "title": "Find the Right System for Your Bill",
+    "homeTitle": "See What Solar Could Save You",
+    "intro": "Enter your average monthly electricity bill to get a recommended system size, its estimated cost, and how quickly it pays for itself.",
+    "whatsapp": "923062935768",
+    "defaultBill": 25000,
+    "presets": [15000, 30000, 60000, 100000],
+    "peakSunHours": 4.8,
+    "performancePercent": 75,
+    "offsetPercent": 90,
+    "lifetimeYears": 25,
+    "tariffNote": "Pakistan residential slab tariffs (2025)",
+    "tariffs": [
+      { "units": 0, "rate": 24 },
+      { "units": 100, "rate": 28 },
+      { "units": 200, "rate": 33 },
+      { "units": 300, "rate": 36 },
+      { "units": 400, "rate": 38 },
+      { "units": 500, "rate": 39.5 },
+      { "units": 600, "rate": 40 },
+      { "units": 700, "rate": 41 },
+      { "units": 1000, "rate": 44 },
+      { "units": 2000, "rate": 48 },
+      { "units": 5000, "rate": 50 }
+    ],
+    "costs": [
+      { "kw": 3, "cost": 180000 },
+      { "kw": 6, "cost": 167000 },
+      { "kw": 10, "cost": 155000 },
+      { "kw": 25, "cost": 140000 },
+      { "kw": 100, "cost": 120000 },
+      { "kw": 500, "cost": 105000 }
+    ],
+    "sizes": [
+      { "maxKw": 3, "label": "Small Home" },
+      { "maxKw": 7, "label": "Mid-Size Home" },
+      { "maxKw": 12, "label": "Large Home" },
+      { "maxKw": 30, "label": "Villa / Small Business" },
+      { "maxKw": 150, "label": "Commercial" },
+      { "maxKw": 100000, "label": "Industrial" }
+    ]
+  }
+}

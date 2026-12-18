@@ -8,7 +8,7 @@ import {
 } from "../data/siteMedia";
 
 /**
- * Media the admin can replace from Settings, with the built-in files as
+ * Media the admin can replace in Website Pages, with the built-in files as
  * fallbacks. `site` is shared by HandleInertiaRequests (App\Support\SiteMedia).
  */
 export default function useSiteMedia() {

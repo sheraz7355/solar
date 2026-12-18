@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Project;
 use App\Support\Seo;
+use App\Support\SiteContent;
 use App\Support\SiteMedia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -63,8 +64,10 @@ class HandleInertiaRequests extends Middleware
                 ->get()
                 ->map(fn (Project $p) => $p->toFrontend())
                 ->all(),
-            // Media the admin can swap from Settings (empty = built-in default).
+            // Media the admin can swap in Website Pages (empty = built-in default).
             'site' => $isAdmin ? [] : fn () => SiteMedia::shared(),
+            // Copy the admin changed; resources/content/site.json fills in the rest.
+            'content' => $isAdmin ? [] : fn () => SiteContent::overrides(),
         ];
     }
 }

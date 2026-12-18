@@ -1,5 +1,6 @@
 import React from "react";
 import useScrollAnimation from '../../lib/useScrollAnimation';
+import usePauseOffscreen from '../../lib/usePauseOffscreen';
 import useSiteMedia from '../../lib/useSiteMedia';
 
 
@@ -8,13 +9,14 @@ function LogoItem({ logo }) {
     <div
       className="shrink-0 px-10 flex items-center justify-center opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition duration-500"
     >
-      <img src={logo.logo} alt={logo.name} loading="lazy" className="h-12 w-auto object-contain" />
+      <img decoding="async" src={logo.logo} alt={logo.name} loading="lazy" className="h-12 w-auto object-contain" />
     </div>
   );
 }
 
 export default function PartnerLogos() {
   const [ref, visible] = useScrollAnimation();
+  const marqueeRef = usePauseOffscreen();
   const { partnerLogos } = useSiteMedia();
   const loop = [...partnerLogos, ...partnerLogos];
 
@@ -26,7 +28,7 @@ export default function PartnerLogos() {
       >
         Our Technology &amp; Equipment Partners
       </p>
-      <div className="logo-marquee overflow-hidden">
+      <div ref={marqueeRef} className="logo-marquee overflow-hidden">
         <div className="logo-marquee-track flex w-max items-center">
           {loop.map((logo, index) => (
             <LogoItem key={`${logo.logo}-${index}`} logo={logo} />

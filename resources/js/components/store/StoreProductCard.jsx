@@ -81,7 +81,7 @@ export default function StoreProductCard({ product, defaultImage, onClick, onTre
 
   return (
     <article
-      className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-emerald-600/15 hover:-translate-y-2 hover:border-emerald-300 hover:ring-1 hover:ring-emerald-300 transition-all duration-300 cursor-pointer group flex flex-col"
+      className="[content-visibility:auto] [contain-intrinsic-size:auto_26rem] bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-emerald-600/15 hover:-translate-y-2 hover:border-emerald-300 hover:ring-1 hover:ring-emerald-300 transition-all duration-300 cursor-pointer group flex flex-col"
       onClick={onClick}
     >
       {/* ---- Header: soft green gradient, info left, photo right ---- */}
@@ -98,7 +98,7 @@ export default function StoreProductCard({ product, defaultImage, onClick, onTre
           }}
         />
         {image && (
-          <img
+          <img decoding="async"
             src={image}
             alt={product.name}
             loading="lazy"

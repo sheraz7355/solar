@@ -1,10 +1,12 @@
 import { MapPin } from "lucide-react";
 import { ongoingProjects } from "../../data/companyData";
 import useScrollAnimation from "../../lib/useScrollAnimation";
+import usePauseOffscreen from "../../lib/usePauseOffscreen";
 import AnimatedCounter from "../ui/AnimatedCounter";
 
 export default function CaseStudies() {
   const [sectionRef, isVisible] = useScrollAnimation();
+  const gridRef = usePauseOffscreen();
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-16 sm:py-20 overflow-hidden">
@@ -25,7 +27,7 @@ export default function CaseStudies() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div ref={gridRef} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ongoingProjects.map((p) => (
           <div
             key={p.name}

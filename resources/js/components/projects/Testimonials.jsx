@@ -9,7 +9,7 @@ export default function Testimonials() {
 
         {/* Left: Standard Image */}
         <div className="relative w-full h-[360px] sm:h-[460px] lg:h-[650px] rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden drop-shadow-xl">
-          <img src="/images/solar-team-install.webp" alt="Team" className="w-full h-full object-cover" />
+          <img loading="lazy" decoding="async" src="/images/solar-team-install.webp" alt="Team" className="w-full h-full object-cover" />
         </div>
 
         {/* Right: Content & Testimonial Card */}
@@ -50,7 +50,7 @@ export default function Testimonials() {
                 "Solarkon provides services at Industrial Scale,Fast and Quick.Probably one of the best solar installation services in Pakistan ."
               </p>
               <div className="flex items-center gap-4">
-                <img src={siteImages.clients.industrial} alt="Client" className="w-[50px] h-[50px] rounded-full object-cover border-2 border-[#d4ff00]" />
+                <img loading="lazy" decoding="async" src={siteImages.clients.industrial} alt="Client" className="w-[50px] h-[50px] rounded-full object-cover border-2 border-[#d4ff00]" />
                 <div>
                   <h4 className="text-white font-bold text-base">Bashir Sons</h4>
                   <p className="text-[#d4ff00] text-sm font-medium">Bahsir Sons Industries</p>

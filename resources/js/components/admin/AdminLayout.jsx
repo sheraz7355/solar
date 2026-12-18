@@ -3,20 +3,37 @@ import { router } from "@inertiajs/react";
 import { useState } from "react";
 import {
   LayoutDashboard, FolderOpen, Package, Image, Award, LogOut, Menu, X,
-  PhoneCall, Tags, Settings as SettingsIcon, Handshake, Bell,
+  PhoneCall, Tags, Settings as SettingsIcon, Handshake, Bell, FilePenLine,
 } from "lucide-react";
 
-const navItems = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/projects", label: "Projects", icon: FolderOpen },
-  { to: "/store", label: "Store", icon: Package },
-  { to: "/leads", label: "Leads", icon: PhoneCall },
-  { to: "/push-alerts", label: "Price Alerts", icon: Bell },
-  { to: "/crm", label: "CRM", icon: Handshake },
-  { to: "/catalog", label: "Brands & Categories", icon: Tags },
-  { to: "/certificates", label: "Certificates", icon: Award },
-  { to: "/media", label: "Media", icon: Image },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
+// Same groups and order in the EXA and Solarkon admins.
+const navGroups = [
+  { items: [{ to: "/dashboard", label: "Dashboard", icon: LayoutDashboard }] },
+  {
+    label: "Website",
+    items: [
+      { to: "/content", label: "Website Pages", icon: FilePenLine },
+      { to: "/projects", label: "Projects", icon: FolderOpen },
+      { to: "/media", label: "Media", icon: Image },
+    ],
+  },
+  {
+    label: "Store",
+    items: [
+      { to: "/store", label: "Store", icon: Package },
+      { to: "/catalog", label: "Brands & Categories", icon: Tags },
+      { to: "/push-alerts", label: "Price Alerts", icon: Bell },
+      { to: "/settings", label: "Store Settings", icon: SettingsIcon },
+    ],
+  },
+  {
+    label: "Customers",
+    items: [
+      { to: "/leads", label: "Leads", icon: PhoneCall },
+      { to: "/crm", label: "CRM", icon: Handshake },
+      { to: "/certificates", label: "Certificates", icon: Award },
+    ],
+  },
 ];
 
 export default function AdminLayout() {
@@ -63,25 +80,30 @@ export default function AdminLayout() {
           <p className="text-xs text-white/40 mt-1">Admin Panel</p>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive(item.to)
-                    ? "bg-[#d4ff00] text-[#041a12]"
-                    : "text-white/70 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          {navGroups.map((group, i) => (
+            <div key={group.label ?? i} className="space-y-1">
+              {group.label && <p className="px-4 pb-1 pt-4 text-xs font-bold text-white/60">{group.label}</p>}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      isActive(item.to)
+                        ? "bg-[#d4ff00] text-[#041a12]"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-white/10">
@@ -98,15 +120,15 @@ export default function AdminLayout() {
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-gray-200 px-4 lg:px-6 h-14 flex items-center gap-4">
+        <header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 lg:px-6 h-14 flex items-center gap-4">
           <button
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden text-gray-600 hover:text-gray-900"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <h2 className="text-sm font-semibold text-gray-500 capitalize">
-            {location.pathname.split("/").filter(Boolean).join(" / ") || "Dashboard"}
+          <h2 className="text-sm font-semibold text-gray-600">
+            {navGroups.flatMap((g) => g.items).find((item) => isActive(item.to))?.label ?? "Dashboard"}
           </h2>
         </header>
 

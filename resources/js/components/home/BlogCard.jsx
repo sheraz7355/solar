@@ -15,7 +15,7 @@ export default function BlogCard({ title, img, category, date, readTime, excerpt
           {category}
         </span>
         
-        <img 
+        <img loading="lazy" decoding="async" 
           src={img} 
           className="w-full h-full object-cover transform group-hover:scale-[1.04] transition-transform duration-700 ease-out" 
           alt={title} 

@@ -103,7 +103,7 @@ export default function Solutions() {
                     className="flex h-20 w-[calc(50%-0.375rem)] items-center justify-center rounded-2xl bg-white px-4 shadow-md transition-transform duration-300 hover:-translate-y-1 sm:w-40"
                     title={p.name}
                   >
-                    <img
+                    <img decoding="async"
                       src={p.logo}
                       alt={p.name ? `${p.name} logo` : "Bank logo"}
                       loading="lazy"
@@ -116,11 +116,7 @@ export default function Solutions() {
           </div>
         </section>
       <PartnerLogos />
-      <SolarCalculator
-        brand="Solarkon"
-        whatsappNumber="923062935768"
-        title="Find the Right System for Your Bill"
-      />
+      <SolarCalculator brand="Solarkon" />
       <Blog />
     </>
   );

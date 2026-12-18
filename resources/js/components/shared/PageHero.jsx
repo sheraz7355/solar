@@ -1,20 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import useParallax from "../../lib/useParallax";
 import { siteImages } from "../../data/siteImages";
 import Navbar from "../Navbar";
+
+const drift = ({ scrollY }) => Math.min(scrollY * 0.13, 80);
 
 export default function PageHero({ title }) {
   const imgRef = useRef(null);
 
-  useEffect(() => {
-    const onScroll = () => {
-      if (!imgRef.current) return;
-      const scrollY = window.scrollY;
-      const offset = Math.min(scrollY * 0.13, 80);
-      imgRef.current.style.transform = `translateY(${offset}px)`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useParallax(imgRef, drift);
 
   return (
     <section className="relative w-full min-h-[360px] md:min-h-[440px] overflow-hidden bg-[#4D9DE0]">

@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Setting;
 
 /**
- * Site-wide media the admin can swap from Settings: the home hero image and
+ * Site-wide media the admin can swap in Website Pages: the home hero image and
  * video, and the bank / partner logo lists. An empty value means "use the
  * built-in default", which lives in resources/js/data/siteMedia.js.
  */

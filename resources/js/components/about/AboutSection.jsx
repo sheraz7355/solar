@@ -47,7 +47,7 @@ export default function AboutSection() {
         {/* Images Side */}
         <div className="relative">
           <div className="rounded-3xl overflow-hidden shadow-2xl relative z-10 border-[6px] border-white">
-            <img
+            <img loading="lazy" decoding="async"
               src={siteImages.fieldSunset}
               alt="Solar field at sunset across Pakistan"
               className="w-full h-[360px] sm:h-[460px] lg:h-[500px] object-cover hover:scale-105 transition-transform duration-700"
@@ -55,7 +55,7 @@ export default function AboutSection() {
           </div>
 
           {/* Glass Badge */}
-          <div ref={badgeRef} className="absolute -bottom-8 right-3 sm:-bottom-10 sm:-right-8 z-20 bg-dark-bg/90 backdrop-blur-xl border border-primary/20 text-white p-6 sm:p-8 rounded-3xl shadow-xl max-w-[240px] sm:max-w-[280px]">
+          <div ref={badgeRef} className="absolute -bottom-8 right-3 sm:-bottom-10 sm:-right-8 z-20 bg-dark-bg/90 border border-primary/20 text-white p-6 sm:p-8 rounded-3xl shadow-xl max-w-[240px] sm:max-w-[280px]">
             <div className="text-primary font-bold text-4xl sm:text-5xl mb-2">
               <AnimatedCounter value="150+" enabled={badgeVisible} />
             </div>
@@ -63,7 +63,7 @@ export default function AboutSection() {
             <p className="text-xs text-gray-400 mt-2">Setting new benchmarks in renewable energy across Pakistan.</p>
           </div>
           
-          <div className="absolute top-10 -left-10 w-full h-full bg-primary/20 rounded-3xl -z-10 blur-2xl"></div>
+          <div className="absolute top-10 -left-10 w-full h-full bg-primary/15 shadow-[0_0_40px_20px_color-mix(in_srgb,var(--color-primary)_15%,transparent)] rounded-3xl -z-10"></div>
         </div>
 
         {/* Text Side */}

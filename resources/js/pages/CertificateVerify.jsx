@@ -25,7 +25,7 @@ export default function CertificateVerify({ certificate, found }) {
       {/* Brand header */}
       <header className="bg-dark-bg">
         <div className="max-w-3xl mx-auto px-6 py-5 flex items-center gap-3">
-          <img src="/certificate/logo.png" alt="Solarkon" className="h-11 bg-white rounded-lg p-1" />
+          <img loading="lazy" decoding="async" src="/certificate/logo.png" alt="Solarkon" className="h-11 bg-white rounded-lg p-1" />
           <div>
             <p className="text-white font-black leading-tight">SOLARKON (PRIVATE) LIMITED</p>
             <p className="text-primary text-xs font-medium">Certificate Verification Portal</p>

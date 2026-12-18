@@ -1,35 +1,33 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import {
-  ASSUMPTIONS,
   BILL_MAX,
   BILL_MIN,
   BILL_LIMIT,
+  assumptionsFrom,
   estimate,
   formatRupees,
   formatSystemSize,
 } from "../../lib/solarCalculator";
+import useContent, { whatsappDigits } from "../../lib/useContent";
 
-const PRESETS = [15000, 30000, 60000, 100000];
 const TICKS = ["5K", "50K", "100K", "150K", "200K+"];
 
 /**
  * Solar savings calculator: monthly bill in, recommended system and savings out.
+ * Copy and figures are editable in Admin > Website Pages.
  *
- * brand          — company name used in the WhatsApp message
- * whatsappNumber — digits only, international format (e.g. "923001234567")
+ * brand          company name used in the WhatsApp message
+ * whatsappNumber receives the quote requests, unless the calculator has its own number
+ * onHome         use the home page headline
  */
-export default function SolarCalculator({
-  brand,
-  whatsappNumber,
-  badge = "Solar Calculator",
-  title = "See What Solar Could Save You",
-  intro = "Enter your average monthly electricity bill to get a recommended system size, its estimated cost, and how quickly it pays for itself.",
-  defaultBill = 25000,
-}) {
-  const [bill, setBill] = useState(defaultBill);
+export default function SolarCalculator({ brand, whatsappNumber, onHome = false }) {
+  const copy = useContent("calculator");
+  const assumptions = assumptionsFrom(copy);
+  const presets = copy.presets.filter((p) => p > 0).slice(0, 4);
+  const [bill, setBill] = useState(() => Math.min(Math.max(copy.defaultBill, 0), BILL_LIMIT));
   const inputId = useId();
-  const result = useMemo(() => estimate(bill), [bill]);
+  const result = estimate(bill, assumptions);
 
   const sliderValue = Math.min(Math.max(bill, BILL_MIN), BILL_MAX);
   const fill = ((sliderValue - BILL_MIN) / (BILL_MAX - BILL_MIN)) * 100;
@@ -42,18 +40,18 @@ export default function SolarCalculator({
   const message = result
     ? `Hi ${brand}, my average monthly electricity bill is Rs. ${bill.toLocaleString("en-US")}. Your solar calculator recommends a ${formatSystemSize(result.systemKw)} system. Please share a quote.`
     : `Hi ${brand}, I'd like a quote for a solar system.`;
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = `https://wa.me/${whatsappDigits(copy.whatsapp || whatsappNumber)}?text=${encodeURIComponent(message)}`;
 
   return (
     <section id="calculator" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20">
       <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
         <span className="inline-block rounded-full border border-dark-bg px-5 py-1.5 text-sm font-medium tracking-wide text-dark-bg">
-          {badge}
+          {copy.badge}
         </span>
         <h2 className="mt-6 text-3xl font-bold leading-[1.1] tracking-tight text-dark-bg sm:text-4xl md:text-5xl">
-          {title}
+          {onHome ? copy.homeTitle : copy.title}
         </h2>
-        <p className="mt-4 text-base leading-relaxed text-gray-600">{intro}</p>
+        <p className="mt-4 text-base leading-relaxed text-gray-600">{copy.intro}</p>
       </div>
 
       <div className="grid overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-xl lg:grid-cols-[1.45fr_1fr] lg:rounded-[2.5rem]">
@@ -102,7 +100,7 @@ export default function SolarCalculator({
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {PRESETS.map((p) => (
+            {presets.map((p) => (
               <button
                 key={p}
                 type="button"
@@ -114,7 +112,7 @@ export default function SolarCalculator({
                     : "border-gray-200 text-gray-700 hover:border-dark-bg hover:text-dark-bg"
                 }`}
               >
-                Rs. {p / 1000}k
+                Rs. {p >= 1000 ? `${p / 1000}k` : p}
               </button>
             ))}
           </div>
@@ -139,9 +137,9 @@ export default function SolarCalculator({
           </dl>
 
           <p className="mt-6 text-sm leading-relaxed text-gray-500">
-            * Estimates based on Pakistan residential slab tariffs (2025),{" "}
-            {ASSUMPTIONS.peakSunHours} avg peak sun hours, and{" "}
-            {Math.round(ASSUMPTIONS.billOffset * 100)}% net-metering offset. Final quote
+            * Estimates based on {copy.tariffNote},{" "}
+            {assumptions.peakSunHours} avg peak sun hours, and{" "}
+            {assumptions.offsetPercent}% net-metering offset. Final quote
             after site survey.
           </p>
         </div>
@@ -153,7 +151,7 @@ export default function SolarCalculator({
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-primary)_28%,transparent),transparent)]"
           />
           <div className="relative z-10 flex h-full flex-col">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
@@ -180,7 +178,7 @@ export default function SolarCalculator({
                 </dd>
               </div>
               <div>
-                <dt className="text-base text-white/70">{ASSUMPTIONS.lifetimeYears}-Year Savings</dt>
+                <dt className="text-base text-white/70">{assumptions.lifetimeYears}-Year Savings</dt>
                 <dd className="font-display text-2xl font-bold sm:text-3xl">
                   {result ? formatRupees(result.lifetimeSavings) : "—"}
                 </dd>

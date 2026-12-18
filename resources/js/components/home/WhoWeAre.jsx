@@ -50,7 +50,7 @@ export default function WhoWeAre() {
                     <div className="flex flex-col lg:flex-row gap-6 lg:h-[369px]">
                         {/* Image Wrapper */}
                         <div className="flex-1">
-                            <img
+                            <img decoding="async"
                                 src="/images/solar-team-install.webp"
                                 alt="Solar Panel Installation"
                                 loading="lazy"

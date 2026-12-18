@@ -5,7 +5,7 @@ import useSiteMedia from "../../lib/useSiteMedia";
 import AnimatedCounter from "../ui/AnimatedCounter";
 
 export default function HeroCards({ overlay = false }) {
-  // The admin can replace the video (and its cover image) from Settings.
+  // The admin can replace the video (and its cover image) in Website Pages.
   const { heroVideo: videoSrc, heroVideoPoster: videoPoster } = useSiteMedia();
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
@@ -13,10 +13,23 @@ export default function HeroCards({ overlay = false }) {
   const videoRef = useRef(null);
   const fullscreenVideoRef = useRef(null);
 
+  const [videoNeeded, setVideoNeeded] = useState(false);
+
+  // Download and play the clip only while its card is on screen. The card is
+  // rendered twice (desktop and mobile); the hidden copy never loads.
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVideoNeeded(true);
+        if (video.src) video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -133,21 +146,21 @@ export default function HeroCards({ overlay = false }) {
                 {/* Video element — always mounted, hidden/shown via opacity */}
                 <video
                   ref={videoRef}
-                  src={videoSrc}
+                  src={videoNeeded ? videoSrc : undefined}
                   poster={videoPoster}
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                   autoPlay
                   muted
                   playsInline
                   loop
-                  preload="auto"
+                  preload="metadata"
                 />
 
                 {/* Thumbnail — shown when not playing */}
                 <div
                   className={`absolute inset-0 transition-opacity duration-300 ${isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/thumbnail-1.webp"
                     alt="Play our showreel"
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -159,7 +172,7 @@ export default function HeroCards({ overlay = false }) {
 
                 {/* Fullscreen affordance — shown on hover only */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="w-[48px] h-[48px] xl:w-[60px] xl:h-[60px] bg-black/60 backdrop-blur-sm rounded-full border border-white/70 flex items-center justify-center text-white shadow-lg">
+                  <div className="w-[48px] h-[48px] xl:w-[60px] xl:h-[60px] bg-black/60 rounded-full border border-white/70 flex items-center justify-center text-white shadow-lg">
                     <Maximize2 className="w-4 h-4 xl:w-5 xl:h-5" />
                   </div>
                 </div>
@@ -167,7 +180,7 @@ export default function HeroCards({ overlay = false }) {
                 {/* Sound toggle — always visible, bottom-left */}
                 <button
                   onClick={toggleMute}
-                  className="absolute bottom-2 left-2 xl:bottom-3 xl:left-3 z-20 w-7 h-7 xl:w-9 xl:h-9 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-[#d4ff00] hover:text-[#041a12] transition-all duration-200 shadow-md"
+                  className="absolute bottom-2 left-2 xl:bottom-3 xl:left-3 z-20 w-7 h-7 xl:w-9 xl:h-9 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-[#d4ff00] hover:text-[#041a12] transition-all duration-200 shadow-md"
                   aria-label={isMuted ? "Unmute video" : "Mute video"}
                 >
                   {isMuted ? (
@@ -189,20 +202,20 @@ export default function HeroCards({ overlay = false }) {
           >
             <video
               ref={videoRef}
-              src={videoSrc}
+              src={videoNeeded ? videoSrc : undefined}
               poster={videoPoster}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
               autoPlay
               muted
               playsInline
               loop
-              preload="auto"
+              preload="metadata"
             />
 
             <div
               className={`absolute inset-0 transition-opacity duration-300 ${isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src="/thumbnail-1.webp"
                 alt="Play our showreel"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -211,14 +224,14 @@ export default function HeroCards({ overlay = false }) {
 
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors pointer-events-none" />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <div className="w-[60px] h-[60px] bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center text-white shadow-lg border border-white/70">
+              <div className="w-[60px] h-[60px] bg-black/60 rounded-full flex items-center justify-center text-white shadow-lg border border-white/70">
                 <Maximize2 className="w-5 h-5" />
               </div>
             </div>
 
             <button
               onClick={toggleMute}
-              className="absolute bottom-3 left-3 z-20 w-9 h-9 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-[#d4ff00] hover:text-[#041a12] transition-all duration-200 shadow-md"
+              className="absolute bottom-3 left-3 z-20 w-9 h-9 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-[#d4ff00] hover:text-[#041a12] transition-all duration-200 shadow-md"
               aria-label={isMuted ? "Unmute video" : "Mute video"}
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -262,12 +275,12 @@ export default function HeroCards({ overlay = false }) {
       {/* Fullscreen video modal */}
       {isFullscreen && (
         <div
-          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center animate-in fade-in duration-200"
           onClick={closeFullscreen}
         >
           <button
             onClick={closeFullscreen}
-            className="absolute top-4 right-4 md:top-6 md:right-6 z-10 w-11 h-11 md:w-12 md:h-12 bg-white/10 hover:bg-[#d4ff00] hover:text-[#041a12] backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all duration-200 shadow-lg border border-white/20"
+            className="absolute top-4 right-4 md:top-6 md:right-6 z-10 w-11 h-11 md:w-12 md:h-12 bg-white/10 hover:bg-[#d4ff00] hover:text-[#041a12] rounded-full flex items-center justify-center text-white transition-all duration-200 shadow-lg border border-white/20"
             aria-label="Close video"
           >
             <X className="w-5 h-5 md:w-6 md:h-6" />

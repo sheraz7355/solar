@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Loader2, LogOut, MapPin, Calendar, ChevronRight, ArrowLeft, Megaphone,
   Layers, CircleCheck, CircleX, Clock, TrendingUp, AlertTriangle, Sun,
-  Briefcase, Info, MessageCircle, ClipboardList,
+  Briefcase, Info, MessageCircle, ClipboardList, Play, X, ChevronLeft, CalendarCheck, Images,
 } from "lucide-react";
 import { statusMeta } from "../../lib/crmStatus";
 import { formatDateFull } from "../../lib/format";
@@ -20,6 +20,86 @@ const STATUS_ICONS = {
   "called-off": CircleX,
   "completed": CircleCheck,
 };
+
+/* Photos and videos of one stage, as a thumbnail strip. Tapping one opens it
+   full screen; arrows / swipe-free buttons move through the stage's items. */
+function StageGallery({ media }) {
+  const [open, setOpen] = useState(null);
+  const count = media.length;
+  const close = useCallback(() => setOpen(null), []);
+  const step = useCallback((d) => setOpen((i) => (i === null ? i : (i + d + count) % count)), [count]);
+
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [open, close, step]);
+
+  if (!count) return null;
+  const item = open === null ? null : media[open];
+
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {media.map((m, i) => (
+          <button key={m.url + i} type="button" onClick={() => setOpen(i)}
+            className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 ring-1 ring-gray-200 hover:ring-2 hover:ring-emerald-500 transition"
+            aria-label={m.type === "video" ? "Play video" : "View photo"}>
+            {m.type === "video" ? (
+              <>
+                <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                  <span className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center">
+                    <Play className="w-4 h-4 text-[#041a12] ml-0.5" />
+                  </span>
+                </span>
+              </>
+            ) : (
+              <img src={m.url} alt={m.name || "Project photo"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      {item && (
+        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4" onClick={close}>
+          <button type="button" onClick={close} aria-label="Close"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+            <X className="w-5 h-5" />
+          </button>
+          {count > 1 && (
+            <>
+              <button type="button" aria-label="Previous" onClick={(e) => { e.stopPropagation(); step(-1); }}
+                className="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button type="button" aria-label="Next" onClick={(e) => { e.stopPropagation(); step(1); }}
+                className="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+          <div className="max-w-5xl w-full flex justify-center" onClick={(e) => e.stopPropagation()}>
+            {item.type === "video" ? (
+              <video key={item.url} src={item.url} controls autoPlay playsInline className="max-h-[85vh] max-w-full rounded-lg" />
+            ) : (
+              <img src={item.url} alt={item.name || "Project photo"} className="max-h-[85vh] max-w-full rounded-lg object-contain" />
+            )}
+          </div>
+          {count > 1 && (
+            <p className="absolute bottom-4 left-0 right-0 text-center text-sm font-bold text-white/80">{open + 1} / {count}</p>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
 
 /* Scrolling ticker of important project updates. */
 function Ticker({ messages }) {
@@ -345,7 +425,22 @@ function ProjectDetail() {
                       <span className="text-sm font-black text-[#041a12]">{s.progress}%</span>
                     </div>
                     <ProgressBar value={s.progress} />
+                    {(s.completed_at || s.note || s.media?.length > 0) && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                        {s.completed_at && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <CalendarCheck className="w-3.5 h-3.5" /> Completed {formatDateFull(s.completed_at)}
+                          </span>
+                        )}
+                        {s.media?.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500">
+                            <Images className="w-3.5 h-3.5" /> {s.media.length} {s.media.length === 1 ? "photo/video" : "photos & videos"}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {s.note && <p className="text-[11px] text-gray-400 mt-1.5">{s.note}</p>}
+                    <StageGallery media={s.media || []} />
                   </div>
                 </div>
               ))}

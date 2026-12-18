@@ -95,6 +95,8 @@ class ClientPortalController extends Controller
                 'weight' => $s->weight,
                 'progress' => $s->progress,
                 'note' => $s->note,
+                'completed_at' => $s->completed_at?->toDateString(),
+                'media' => $s->media ?? [],
             ])->values(),
             'updated_at' => $project->updated_at?->toDateTimeString(),
         ];

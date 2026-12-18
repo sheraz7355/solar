@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import {
   Loader2, ArrowLeft, Plus, Trash2, Check, ChevronUp, ChevronDown,
   AlertTriangle, Megaphone, Layers, ClipboardList, FileText, User, MapPin,
-  Calendar, Info,
+  Calendar, Info, ImagePlus, X, Play, CalendarCheck,
 } from "lucide-react";
 import { CRM_STATUSES, statusMeta } from "../../lib/crmStatus";
 
@@ -84,7 +84,68 @@ function OutlineButton({ onClick, children }) {
   );
 }
 
-const emptyStage = { name: "", weight: 0, progress: 0, note: "" };
+const emptyStage = { name: "", weight: 0, progress: 0, note: "", completed_at: "", media: [] };
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* Photos and videos for one stage. Files go to the media library; the stage
+   keeps their links. The client sees them in the portal. */
+function StageMedia({ media, onChange }) {
+  const inputRef = useRef(null);
+  const [uploading, setUploading] = useState(0);
+  const [error, setError] = useState("");
+
+  const upload = async (files) => {
+    setError("");
+    const added = [];
+    setUploading(files.length);
+    for (const file of files) {
+      const body = new FormData();
+      body.append("file", file);
+      try {
+        const { data } = await axios.post("/media/upload", body);
+        added.push({ url: data.url, type: file.type.startsWith("video") ? "video" : "image", name: file.name });
+      } catch (e) {
+        const msg = e.response?.data?.errors?.file?.[0] || e.response?.data?.message || "upload failed";
+        setError(`${file.name}: ${e.response?.status === 413 ? "file is too large (30 MB max)" : msg}`);
+      }
+      setUploading((n) => n - 1);
+    }
+    if (added.length) onChange((prev) => [...prev, ...added]);
+  };
+
+  return (
+    <div className="w-full">
+      <div className="flex flex-wrap items-center gap-2">
+        {media.map((m, i) => (
+          <div key={m.url + i} className="relative w-20 h-20 rounded-xl overflow-hidden bg-gray-200">
+            {m.type === "video" ? (
+              <>
+                <video src={m.url} muted preload="metadata" className="w-full h-full object-cover" />
+                <Play className="absolute inset-0 m-auto w-6 h-6 text-white drop-shadow" />
+              </>
+            ) : (
+              <img src={m.url} alt={m.name || ""} loading="lazy" className="w-full h-full object-cover" />
+            )}
+            <button type="button" aria-label="Remove"
+              onClick={() => onChange((prev) => prev.filter((_, x) => x !== i))}
+              className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-white flex items-center justify-center">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading > 0}
+          className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-300 hover:border-emerald-500 hover:bg-emerald-50 text-gray-400 hover:text-emerald-700 flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-center leading-tight disabled:opacity-60">
+          {uploading > 0 ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImagePlus className="w-5 h-5" />}
+          {uploading > 0 ? `${uploading} left` : "Photos / videos"}
+        </button>
+        <input ref={inputRef} type="file" multiple accept="image/*,video/*" className="hidden"
+          onChange={(e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) upload(files); }} />
+      </div>
+      {error && <p className="text-[11px] font-bold text-red-500 mt-1.5">{error}</p>}
+    </div>
+  );
+}
 
 export default function CrmProjectEditor() {
   const { id } = useParams();
@@ -128,6 +189,7 @@ export default function CrmProjectEditor() {
         });
         setStages((data.stages || []).map((s) => ({
           id: s.id, name: s.name, weight: s.weight, progress: s.progress, note: s.note || "",
+          completed_at: s.completed_at?.slice(0, 10) || "", media: s.media || [],
         })));
         setTicker(data.ticker || []);
       })
@@ -138,7 +200,17 @@ export default function CrmProjectEditor() {
   const set = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const setStage = (index, field, value) =>
-    setStages((prev) => prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
+    setStages((prev) => prev.map((s, i) => {
+      if (i !== index) return s;
+      // `value` may be an updater function (used by the photo uploader).
+      const next = { ...s, [field]: typeof value === "function" ? value(s[field] || []) : value };
+      // Reaching 100% dates the stage today (editable); dropping below clears it.
+      if (field === "progress") {
+        if (Number(value) >= 100 && !s.completed_at) next.completed_at = today();
+        if (Number(value) < 100) next.completed_at = "";
+      }
+      return next;
+    }));
 
   const moveStage = (index, dir) =>
     setStages((prev) => {
@@ -177,6 +249,8 @@ export default function CrmProjectEditor() {
             weight: Number(s.weight) || 0,
             progress: Number(s.progress) || 0,
             note: s.note || null,
+            completed_at: Number(s.progress) >= 100 ? s.completed_at || null : null,
+            media: s.media || [],
           })),
       };
       if (isEditing) {
@@ -319,7 +393,8 @@ export default function CrmProjectEditor() {
         ) : (
           <div className="space-y-2.5">
             {stages.map((s, i) => (
-              <div key={s.id ?? `new-${i}`} className="flex flex-wrap items-end gap-2.5 bg-gray-50 rounded-2xl p-3.5">
+              <div key={s.id ?? `new-${i}`} className="bg-gray-50 rounded-2xl p-3.5 space-y-3">
+              <div className="flex flex-wrap items-end gap-2.5">
                 <div className="flex flex-col gap-0.5">
                   <button type="button" onClick={() => moveStage(i, -1)} disabled={i === 0}
                     className="text-gray-300 hover:text-[#041a12] disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
@@ -352,12 +427,29 @@ export default function CrmProjectEditor() {
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
+              <div className="flex flex-wrap items-start gap-4 sm:pl-6">
+                <div className="flex-1 min-w-[220px]">
+                  <label className="block text-[10px] font-bold text-gray-400 mb-1">Photos &amp; videos (client sees these)</label>
+                  <StageMedia media={s.media || []} onChange={(m) => setStage(i, "media", m)} />
+                </div>
+                <div className="w-44">
+                  <label className="block text-[10px] font-bold text-gray-400 mb-1">
+                    <CalendarCheck className="inline w-3 h-3 -mt-0.5 mr-1" />Completed on
+                  </label>
+                  <input type="date" value={s.completed_at || ""} disabled={Number(s.progress) < 100}
+                    onChange={(e) => setStage(i, "completed_at", e.target.value)}
+                    className={`${inputCls} disabled:bg-gray-100 disabled:text-gray-400`} />
+                  {Number(s.progress) < 100 && <Hint>Fills in when progress reaches 100%.</Hint>}
+                </div>
+              </div>
+              </div>
             ))}
           </div>
         )}
         <Hint>
           Weight is the stage's share of the whole project (e.g. 20% of the total). Progress is how complete that
-          stage itself is. Overall progress is calculated from both automatically.
+          stage itself is. Overall progress is calculated from both automatically. Photos and videos (up to 30 MB
+          each) and the completion date show on the client's portal.
         </Hint>
       </div>
 

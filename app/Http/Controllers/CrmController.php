@@ -184,6 +184,11 @@ class CrmController extends Controller
             'stages.*.weight' => 'required|integer|min:0|max:100',
             'stages.*.progress' => 'required|integer|min:0|max:100',
             'stages.*.note' => 'nullable|string|max:500',
+            'stages.*.completed_at' => 'nullable|date',
+            'stages.*.media' => 'nullable|array|max:40',
+            'stages.*.media.*.url' => ['required', 'string', 'max:2048', 'regex:#^(https?://[^/]+)?/storage/#'],
+            'stages.*.media.*.type' => ['required', Rule::in(['image', 'video'])],
+            'stages.*.media.*.name' => 'nullable|string|max:255',
         ]);
 
         $stages = $data['stages'] ?? [];
@@ -203,6 +208,14 @@ class CrmController extends Controller
                 'weight' => $stage['weight'],
                 'progress' => $stage['progress'],
                 'note' => $stage['note'] ?? null,
+                // A finished stage always has a date (today unless one was picked);
+                // an unfinished one has none.
+                'completed_at' => $stage['progress'] >= 100 ? ($stage['completed_at'] ?? now()->toDateString()) : null,
+                'media' => array_values(array_map(fn ($m) => [
+                    'url' => $m['url'],
+                    'type' => $m['type'],
+                    'name' => $m['name'] ?? null,
+                ], $stage['media'] ?? [])),
                 'sort_order' => $order,
             ];
 

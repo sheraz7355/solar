@@ -221,6 +221,14 @@ export default function CrmProjectEditor() {
       return next;
     });
 
+  // Equal shares that add up to exactly 100 (the first stages take the remainder).
+  const splitEvenly = () =>
+    setStages((prev) => {
+      const base = Math.floor(100 / prev.length);
+      const extra = 100 - base * prev.length;
+      return prev.map((s, i) => ({ ...s, weight: base + (i < extra ? 1 : 0) }));
+    });
+
   const weightSum = useMemo(() => stages.reduce((sum, s) => sum + (Number(s.weight) || 0), 0), [stages]);
 
   const totalProgress = useMemo(() => {
@@ -379,10 +387,16 @@ export default function CrmProjectEditor() {
         </div>
 
         {stages.length > 0 && weightSum !== 100 && (
-          <p className="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3 mb-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3 mb-4">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            Weights add up to {weightSum}% — make them total 100% so each stage's share of the project is right.
-          </p>
+            <span className="flex-1 min-w-[220px]">
+              Weights add up to {weightSum}%, not 100%. A stage with 0% weight doesn't count towards overall progress.
+            </span>
+            <button type="button" onClick={splitEvenly}
+              className="shrink-0 bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg">
+              Split weights evenly
+            </button>
+          </div>
         )}
 
         {stages.length === 0 ? (
@@ -409,7 +423,8 @@ export default function CrmProjectEditor() {
                 <div className="w-24">
                   <label className="block text-[10px] font-bold text-gray-400 mb-1">Weight %</label>
                   <input type="number" min="0" max="100" value={s.weight}
-                    onChange={(e) => setStage(i, "weight", e.target.value)} className={inputCls} />
+                    onChange={(e) => setStage(i, "weight", e.target.value)}
+                    className={`${inputCls} ${!(Number(s.weight) > 0) ? "!border-amber-400 !bg-amber-50" : ""}`} />
                 </div>
                 <div className="w-40">
                   <label className="block text-[10px] font-bold text-gray-400 mb-1">Progress: {s.progress}%</label>

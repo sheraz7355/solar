@@ -86,6 +86,17 @@ function OutlineButton({ onClick, children }) {
 
 const emptyStage = { name: "", weight: 0, progress: 0, note: "", completed_at: "", media: [] };
 
+// Equal shares that add up to exactly 100 (the first stages take the remainder).
+const evenWeights = (list) => {
+  if (!list.length) return list;
+  const base = Math.floor(100 / list.length);
+  const extra = 100 - base * list.length;
+  return list.map((s, i) => ({ ...s, weight: base + (i < extra ? 1 : 0) }));
+};
+const isEven = (list) =>
+  list.every((s) => !(Number(s.weight) > 0)) ||
+  evenWeights(list).every((s, i) => s.weight === Number(list[i].weight));
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 /* Photos and videos for one stage. Files go to the media library; the stage
@@ -162,6 +173,8 @@ export default function CrmProjectEditor() {
     description: "",
   });
   const [stages, setStages] = useState([]);
+  // Automatic = every stage gets an equal share of the project; Custom = admin types each share.
+  const [autoShares, setAutoShares] = useState(true);
   const [ticker, setTicker] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(isEditing);
@@ -187,10 +200,15 @@ export default function CrmProjectEditor() {
           expected_end_date: data.expected_end_date?.slice(0, 10) || "",
           description: data.description || "",
         });
-        setStages((data.stages || []).map((s) => ({
+        const loaded = (data.stages || []).map((s) => ({
           id: s.id, name: s.name, weight: s.weight, progress: s.progress, note: s.note || "",
           completed_at: s.completed_at?.slice(0, 10) || "", media: s.media || [],
-        })));
+        }));
+        // Shares that are even, or don't add up to 100 (e.g. 5% + 0%), open in automatic mode.
+        const total = loaded.reduce((sum, s) => sum + (Number(s.weight) || 0), 0);
+        const even = isEven(loaded) || total !== 100;
+        setAutoShares(even);
+        setStages(even ? evenWeights(loaded) : loaded);
         setTicker(data.ticker || []);
       })
       .catch(console.error)
@@ -221,13 +239,26 @@ export default function CrmProjectEditor() {
       return next;
     });
 
-  // Equal shares that add up to exactly 100 (the first stages take the remainder).
-  const splitEvenly = () =>
+  const splitEvenly = () => setStages((prev) => evenWeights(prev));
+
+  // New stages: automatic mode re-splits evenly; custom mode gives the new stage whatever share is left.
+  const addStage = () =>
     setStages((prev) => {
-      const base = Math.floor(100 / prev.length);
-      const extra = 100 - base * prev.length;
-      return prev.map((s, i) => ({ ...s, weight: base + (i < extra ? 1 : 0) }));
+      if (autoShares) return evenWeights([...prev, { ...emptyStage }]);
+      const left = 100 - prev.reduce((sum, s) => sum + (Number(s.weight) || 0), 0);
+      return [...prev, { ...emptyStage, weight: Math.max(0, left) }];
     });
+
+  const removeStage = (index) =>
+    setStages((prev) => {
+      const next = prev.filter((_, x) => x !== index);
+      return autoShares ? evenWeights(next) : next;
+    });
+
+  const chooseMode = (auto) => {
+    setAutoShares(auto);
+    if (auto) splitEvenly();
+  };
 
   const weightSum = useMemo(() => stages.reduce((sum, s) => sum + (Number(s.weight) || 0), 0), [stages]);
 
@@ -371,7 +402,7 @@ export default function CrmProjectEditor() {
           title="Stages & Progress"
           sub="Break down the project into stages and track overall progress."
           right={
-            <OutlineButton onClick={() => setStages((prev) => [...prev, { ...emptyStage }])}>
+            <OutlineButton onClick={addStage}>
               <Plus className="w-4 h-4" /> Add Stage
             </OutlineButton>
           }
@@ -386,23 +417,44 @@ export default function CrmProjectEditor() {
           <span className="text-lg font-black text-[#041a12] w-14 text-right">{totalProgress}%</span>
         </div>
 
-        {stages.length > 0 && weightSum !== 100 && (
+        {/* How each stage's share of the project is decided */}
+        {stages.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="text-xs font-bold text-gray-500 mr-1">Stage shares:</span>
+            {[[true, "Equal (automatic)"], [false, "Custom"]].map(([auto, label]) => (
+              <button key={label} type="button" onClick={() => chooseMode(auto)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                  autoShares === auto ? "bg-[#041a12] border-[#041a12] text-white" : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"
+                }`}>
+                {label}
+              </button>
+            ))}
+            <span className="text-xs text-gray-400 ml-1">
+              {autoShares
+                ? `Each of the ${stages.length} stages is ${stages.length ? Math.round(100 / stages.length) : 0}% of the project. Just move each stage's progress.`
+                : "Type how much of the project each stage is. They should add up to 100%."}
+            </span>
+          </div>
+        )}
+
+        {!autoShares && stages.length > 0 && weightSum !== 100 && (
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3 mb-4">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span className="flex-1 min-w-[220px]">
-              Weights add up to {weightSum}%, not 100%. A stage with 0% weight doesn't count towards overall progress.
+              Shares add up to {weightSum}% ({weightSum < 100 ? `${100 - weightSum}% left to give` : `${weightSum - 100}% too much`}).
+              A stage with 0% doesn't count towards overall progress.
             </span>
             <button type="button" onClick={splitEvenly}
               className="shrink-0 bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg">
-              Split weights evenly
+              Split evenly
             </button>
           </div>
         )}
 
         {stages.length === 0 ? (
           <InfoBanner>
-            No stages yet — e.g. Survey (10%), Design &amp; Approval (15%), Procurement (25%),
-            Installation (35%), Testing &amp; Handover (15%).
+            No stages yet. Click "Add Stage" for each step of the job (e.g. Survey, Panel Delivery, Installation,
+            Testing &amp; Handover). The project is divided between them automatically.
           </InfoBanner>
         ) : (
           <div className="space-y-2.5">
@@ -421,13 +473,27 @@ export default function CrmProjectEditor() {
                     className={inputCls} placeholder="e.g. Installation" />
                 </div>
                 <div className="w-24">
-                  <label className="block text-[10px] font-bold text-gray-400 mb-1">Weight %</label>
-                  <input type="number" min="0" max="100" value={s.weight}
-                    onChange={(e) => setStage(i, "weight", e.target.value)}
-                    className={`${inputCls} ${!(Number(s.weight) > 0) ? "!border-amber-400 !bg-amber-50" : ""}`} />
+                  <label className="block text-[10px] font-bold text-gray-400 mb-1">Share of project</label>
+                  {autoShares ? (
+                    <div className="h-[42px] flex items-center justify-center rounded-xl bg-white border border-gray-200 text-sm font-black text-[#041a12]">
+                      {s.weight}%
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <input type="number" min="0" max="100" value={s.weight}
+                        onChange={(e) => setStage(i, "weight", e.target.value)}
+                        className={`${inputCls} pr-7 ${!(Number(s.weight) > 0) ? "!border-amber-400 !bg-amber-50" : ""}`} />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">%</span>
+                    </div>
+                  )}
                 </div>
                 <div className="w-40">
-                  <label className="block text-[10px] font-bold text-gray-400 mb-1">Progress: {s.progress}%</label>
+                  <label className="block text-[10px] font-bold text-gray-400 mb-1">
+                    Progress: {s.progress}%
+                    {weightSum > 0 && Number(s.weight) > 0 && (
+                      <span className="text-emerald-600"> · adds {Math.round((Number(s.weight) * Math.min(Number(s.progress) || 0, 100)) / weightSum)}%</span>
+                    )}
+                  </label>
                   <input type="range" min="0" max="100" step="5" value={s.progress}
                     onChange={(e) => setStage(i, "progress", e.target.value)}
                     className="w-full accent-[#041a12] h-2.5 mt-2.5" />
@@ -437,7 +503,7 @@ export default function CrmProjectEditor() {
                   <input value={s.note} onChange={(e) => setStage(i, "note", e.target.value)}
                     className={inputCls} placeholder="Optional — e.g. panels delivered" />
                 </div>
-                <button type="button" onClick={() => setStages((prev) => prev.filter((_, x) => x !== i))}
+                <button type="button" onClick={() => removeStage(i)}
                   className="w-10 h-10 rounded-xl bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 shrink-0">
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -462,8 +528,8 @@ export default function CrmProjectEditor() {
           </div>
         )}
         <Hint>
-          Weight is the stage's share of the whole project (e.g. 20% of the total). Progress is how complete that
-          stage itself is. Overall progress is calculated from both automatically. Photos and videos (up to 30 MB
+          Add a stage for each step of the job, then move its progress slider as work gets done. "adds" shows how much
+          that stage is adding to the overall progress right now. Photos and videos (up to 30 MB
           each) and the completion date show on the client's portal.
         </Hint>
       </div>
